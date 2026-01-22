@@ -1,0 +1,45 @@
+import express from 'express';
+import cors from 'cors';
+import cookieParser from 'cookie-parser';
+import dotenv from 'dotenv';
+
+import authRoutes from './routes/auth.routes';
+import taskRoutes from './routes/task.routes';
+import { errorMiddleware, notFoundMiddleware } from './middleware/error.middleware';
+
+// Load environment variables
+dotenv.config();
+
+const app = express();
+const PORT = process.env.PORT || 5000;
+
+// Middleware
+app.use(cors({
+    origin: process.env.FRONTEND_URL || 'http://localhost:3000',
+    credentials: true,
+}));
+app.use(express.json());
+app.use(cookieParser());
+
+// Health check
+app.get('/health', (req, res) => {
+    res.status(200).json({ status: 'ok', message: 'Server is running' });
+});
+
+// Routes
+app.use('/auth', authRoutes);
+app.use('/tasks', taskRoutes);
+
+// Error handling
+app.use(notFoundMiddleware);
+app.use(errorMiddleware);
+
+// Start server
+app.listen(PORT, () => {
+    console.log(`🚀 Server is running on http://localhost:${PORT}`);
+    console.log(`📚 API Endpoints:`);
+    console.log(`   - Auth: http://localhost:${PORT}/auth`);
+    console.log(`   - Tasks: http://localhost:${PORT}/tasks`);
+});
+
+export default app;
