@@ -49,7 +49,7 @@ export default function LoginPage() {
                             className="form-control"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
-                            placeholder="you@example.com"
+                            placeholder="Email"
                             required
                         />
                     </div>

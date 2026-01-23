@@ -62,7 +62,7 @@ export default function RegisterPage() {
                             className="form-control"
                             value={name}
                             onChange={(e) => setName(e.target.value)}
-                            placeholder="John Doe"
+                            placeholder="Username"
                             required
                         />
                     </div>
@@ -75,7 +75,7 @@ export default function RegisterPage() {
                             className="form-control"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
-                            placeholder="you@example.com"
+                            placeholder="enter your mail"
                             required
                         />
                     </div>

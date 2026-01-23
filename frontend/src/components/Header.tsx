@@ -19,19 +19,20 @@ export const Header: React.FC = () => {
     return (
         <header className="header">
             <div className="container header-content">
-                <Link href={user ? '/dashboard' : '/'}>
-                    <h1>✓ TaskMaster</h1>
-                </Link>
+                <div className="header-left">
+                    <div className="header-icon">
+                        📋
+                    </div>
+                    <div className="header-title">
+                        <h1>Task Manager</h1>
+                        {user && <span className="header-email">{user.email}</span>}
+                    </div>
+                </div>
                 <div className="header-actions">
                     {user ? (
-                        <>
-                            <span style={{ color: 'var(--text-secondary)' }}>
-                                Welcome, {user.name}
-                            </span>
-                            <button onClick={handleLogout} className="btn btn-ghost">
-                                Logout
-                            </button>
-                        </>
+                        <button onClick={handleLogout} className="btn btn-ghost">
+                            <span>⎋</span> Sign Out
+                        </button>
                     ) : (
                         <>
                             <Link href="/login">

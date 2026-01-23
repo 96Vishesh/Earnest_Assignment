@@ -7,7 +7,13 @@ import { TaskCard } from './TaskCard';
 import { TaskForm } from './TaskForm';
 import { showToast } from './Toast';
 
-export const TaskList: React.FC = () => {
+interface TaskListProps {
+    showTaskForm?: boolean;
+    setShowTaskForm?: (show: boolean) => void;
+    onTasksChange?: () => void;
+}
+
+export const TaskList: React.FC<TaskListProps> = ({ showTaskForm = false, setShowTaskForm, onTasksChange }) => {
     const [tasks, setTasks] = useState<Task[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [filters, setFilters] = useState<TaskFilters>({
@@ -24,6 +30,14 @@ export const TaskList: React.FC = () => {
     });
     const [showModal, setShowModal] = useState(false);
     const [editingTask, setEditingTask] = useState<Task | undefined>(undefined);
+    const [viewMode, setViewMode] = useState<'list' | 'kanban'>('list');
+
+    // Sync modal state with prop
+    useEffect(() => {
+        if (showTaskForm !== undefined) {
+            setShowModal(showTaskForm);
+        }
+    }, [showTaskForm]);
 
     const fetchTasks = async () => {
         try {
@@ -54,6 +68,8 @@ export const TaskList: React.FC = () => {
             await tasksApi.create(data);
             showToast('Task created successfully', 'success');
             setShowModal(false);
+            if (setShowTaskForm) setShowTaskForm(false);
+            if (onTasksChange) onTasksChange();
             fetchTasks();
         } catch (error) {
             throw error;
@@ -67,6 +83,7 @@ export const TaskList: React.FC = () => {
             showToast('Task updated successfully', 'success');
             setShowModal(false);
             setEditingTask(undefined);
+            if (onTasksChange) onTasksChange();
             fetchTasks();
         } catch (error) {
             throw error;
@@ -77,6 +94,7 @@ export const TaskList: React.FC = () => {
         try {
             await tasksApi.toggle(id);
             showToast('Task status updated', 'success');
+            if (onTasksChange) onTasksChange();
             fetchTasks();
         } catch (error) {
             showToast(error instanceof Error ? error.message : 'Failed to toggle task', 'error');
@@ -88,6 +106,7 @@ export const TaskList: React.FC = () => {
         try {
             await tasksApi.delete(id);
             showToast('Task deleted successfully', 'success');
+            if (onTasksChange) onTasksChange();
             fetchTasks();
         } catch (error) {
             showToast(error instanceof Error ? error.message : 'Failed to delete task', 'error');
@@ -102,15 +121,28 @@ export const TaskList: React.FC = () => {
     const handleModalClose = () => {
         setShowModal(false);
         setEditingTask(undefined);
+        if (setShowTaskForm) setShowTaskForm(false);
     };
 
     return (
         <>
-            <div className="dashboard-header">
-                <h2>My Tasks</h2>
-                <button onClick={() => setShowModal(true)} className="btn btn-primary">
-                    + Add Task
-                </button>
+            {/* Tasks Section Header */}
+            <div className="tasks-section-header">
+                <h3>Your Tasks</h3>
+                <div className="view-toggle">
+                    <button
+                        className={`view-btn ${viewMode === 'list' ? 'active' : ''}`}
+                        onClick={() => setViewMode('list')}
+                    >
+                        <span>☰</span> List
+                    </button>
+                    <button
+                        className={`view-btn ${viewMode === 'kanban' ? 'active' : ''}`}
+                        onClick={() => setViewMode('kanban')}
+                    >
+                        <span>⊞</span> Kanban
+                    </button>
+                </div>
             </div>
 
             <div className="filters">
@@ -129,7 +161,7 @@ export const TaskList: React.FC = () => {
                     onChange={(e) => setFilters({ ...filters, status: e.target.value as any, page: 1 })}
                     style={{ minWidth: '150px' }}
                 >
-                    <option value="">All Status</option>
+                    <option value="">All Statuses</option>
                     <option value="PENDING">Pending</option>
                     <option value="IN_PROGRESS">In Progress</option>
                     <option value="COMPLETED">Completed</option>
@@ -144,7 +176,7 @@ export const TaskList: React.FC = () => {
             ) : tasks.length === 0 ? (
                 <div className="empty-state">
                     <h3>No tasks found</h3>
-                    <p>Create your first task to get started!</p>
+                    <p>Create a new task to get started</p>
                 </div>
             ) : (
                 <>
